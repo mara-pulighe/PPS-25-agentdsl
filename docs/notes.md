@@ -41,3 +41,5 @@ Fonte: documentazione ufficiale (Tutorials). Scopo: capire quali concetti modell
 - Per i test uso ScalaTest con stile FlatSpec e Matchers (scelta predefinita consigliata dalla documentazione)
 - Uso nomi uniformi: il testo si chiama sempre text, in Message come in ModelReply.
 - L'id collega ogni risultato alla sua richiesta, serve quando il modello chiede più tool insieme. È un Option perché non tutti i provider lo mandano.
+- Lo stesso agente deve poter essere eseguito da interpreti diversi senza modificarne la definizione.
+- Either è un tipo della libreria standard di Scala con due casi, Left per l'errore e Right per il successo: così l'errore è un valore e non un'eccezione.

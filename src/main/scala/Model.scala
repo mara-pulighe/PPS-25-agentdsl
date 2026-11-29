@@ -1,0 +1,1 @@
+type Model = List[Message] => Either[AgentError, ModelReply]

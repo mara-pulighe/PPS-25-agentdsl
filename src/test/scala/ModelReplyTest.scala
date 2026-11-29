@@ -11,3 +11,4 @@ class ModelReplyTest extends AnyFlatSpec with Matchers:
     val req = ToolRequest(None, "meteo", """{"città": "Cesena"}""")
     val r: ModelReply.ToolCalls = ModelReply.ToolCalls(List(req))
     r.requests should be(List(req))
+

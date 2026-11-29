@@ -1,0 +1,1 @@
+case class Tool(name: String, description: String, run: String => Either[AgentError, String])

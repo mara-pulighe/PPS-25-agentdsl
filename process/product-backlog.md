@@ -4,7 +4,7 @@ Priorità decrescente. Stato: TODO / DOING / DONE.
 
 | # | Voce                                                              | Priorità | Stato |
 |---|-------------------------------------------------------------------|---|-------|
-| 1 | Modello dei messaggi (System, User, Ai, ToolResult)               | Alta | TODO  |
+| 1 | Modello dei messaggi (System, User, Ai, ToolResult)               | Alta | DONE  |
 | 2 | Trait dell'agente e ciclo base (modello, tool, risultato, ripeti) | Alta | TODO  |
 | 3 | Interprete mock deterministico                                    | Alta | TODO  |
 | 4 | Gestione errori (AgentError)                                      | Alta | TODO  |
