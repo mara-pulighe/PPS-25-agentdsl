@@ -52,3 +52,14 @@ class AgentTest extends AnyFlatSpec with Matchers:
 
     val agent = Agent()
     agent.run(model, "Che tempo fa a Cesena?") should be(Left(AgentError.UnknownTool("meteo")))
+
+
+  it should "restituire ToolFailed se il tool fallisce" in :
+    val weather = Tool("meteo", "Restituisce il meteo attuale di una città",
+      _ => Left(AgentError.ToolFailed("meteo", "servizio non disponibile")))
+
+    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+      Right(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", """{"città": "Cesena"}"""))))
+
+    val agent = Agent(List(weather))
+    agent.run(model, "Che tempo fa a Cesena?") should be(Left(AgentError.ToolFailed("meteo", "servizio non disponibile")))
