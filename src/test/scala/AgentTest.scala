@@ -14,7 +14,7 @@ class AgentTest extends AnyFlatSpec with Matchers:
 
   it should "restituire l'errore quando il modello fallisce" in :
 
-    def model(conversazione: List[Message]): Either[AgentError, ModelReply] =
+    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
       Left(AgentError.ModelUnavailable("rete caduta"))
 
     val agent = Agent()
@@ -34,3 +34,21 @@ class AgentTest extends AnyFlatSpec with Matchers:
 
     val agent = Agent(List(weather))
     agent.run(model, "Che tempo fa a Cesena?") should be(Right("Il meteo è: pioggia, 14 gradi"))
+
+  it should "fermarsi con un errore se il modello chiede tool all'infinito" in :
+    val weather = Tool("meteo", "Restituisce il meteo attuale di una città", _ => Right("pioggia, 14 gradi"))
+
+    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+      Right(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", """{"città": "Cesena"}"""))))
+
+    val agent = Agent(List(weather), maxSteps = 3)
+    agent.run(model, "Che tempo fa a Cesena?") should be(Left(AgentError.MaxStepsExceeded))
+
+
+  it should "restituire UnknownTool se il modello chiede un tool che non esiste" in :
+
+    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+      Right(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", """{"città": "Cesena"}"""))))
+
+    val agent = Agent()
+    agent.run(model, "Che tempo fa a Cesena?") should be(Left(AgentError.UnknownTool("meteo")))

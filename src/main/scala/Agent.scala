@@ -1,21 +1,32 @@
-case class Agent(tools: List[Tool] = Nil):
+/** An agent: the tools it can use, plus the loop that talks to a model.
+ *
+ * It doesn't know who the model is. It just gets a [[Model]] function,
+ * so the same agent works with a fake model, a real one or a logging one.
+ */
+case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
 
+  /** Asks the model, runs the tools it requests, and repeats until it answers with text.
+   *
+   * @return the final answer, or the first error found along the way
+   */
   def run(model: Model, question: String): Either[AgentError, String] =
-    loop(model, List(Message.User(question)))
+    loop(model, List(Message.User(question)), maxSteps)
 
-  private def loop(model: Model, conversation: List[Message]): Either[AgentError, String] =
-    model(conversation) match
-      case Left(error) => Left(error)
-      case Right(ModelReply.Text(text)) => Right(text)
-      case Right(reply: ModelReply.ToolCalls) =>
-        val results = reply.requests.map(executeTool)
-        results.collectFirst { case Left(error) => error } match
-          case Some(error) => Left(error)
-          case None =>
-            val toolResults = results.collect { case Right(message) => message }
-            loop(model, conversation ++ (Message.Ai(reply) :: toolResults))
+  private def loop(model: Model, conversation: List[Message], stepsLeft: Int): Either[AgentError, String] =
+    if stepsLeft <= 0 then Left(AgentError.MaxStepsExceeded)
+    else
+      model(conversation) match
+        case Left(error) => Left(error)
+        case Right(ModelReply.Text(text)) => Right(text)
+        case Right(reply: ModelReply.ToolCalls) =>
+          val results = reply.requests.map(executeTool)
+          results.collectFirst { case Left(error) => error } match
+            case Some(error) => Left(error)
+            case None =>
+              val toolResults = results.collect { case Right(message) => message }
+              loop(model, conversation ++ (Message.Ai(reply) :: toolResults), stepsLeft - 1)
 
   private def executeTool(request: ToolRequest): Either[AgentError, Message] =
     tools.find(_.name == request.name) match
       case Some(tool) => tool.run(request.arguments).map(Message.ToolResult(_))
-      case None       => ???
+      case None       => Left(AgentError.UnknownTool(request.name))

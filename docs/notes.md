@@ -43,3 +43,5 @@ Fonte: documentazione ufficiale (Tutorials). Scopo: capire quali concetti modell
 - L'id collega ogni risultato alla sua richiesta, serve quando il modello chiede più tool insieme. È un Option perché non tutti i provider lo mandano.
 - Lo stesso agente deve poter essere eseguito da interpreti diversi senza modificarne la definizione.
 - Either è un tipo della libreria standard di Scala con due casi, Left per l'errore e Right per il successo: così l'errore è un valore e non un'eccezione.
+- L'agente è una case class perché ha un solo comportamento. La variabilità sta nel modello, che è una funzione: mock, reale e logging sono tre valori dello stesso tipo.
+- Il modello è una funzione Model, non un trait: l'agente ha un solo comportamento e le varianti stanno nel modello.
