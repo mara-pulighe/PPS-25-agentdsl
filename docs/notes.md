@@ -45,3 +45,5 @@ Fonte: documentazione ufficiale (Tutorials). Scopo: capire quali concetti modell
 - Either è un tipo della libreria standard di Scala con due casi, Left per l'errore e Right per il successo: così l'errore è un valore e non un'eccezione.
 - L'agente è una case class perché ha un solo comportamento. La variabilità sta nel modello, che è una funzione: mock, reale e logging sono tre valori dello stesso tipo.
 - Il modello è una funzione Model, non un trait: l'agente ha un solo comportamento e le varianti stanno nel modello.
+- Il mock è una sceneggiatura di risposte preparate. Non ha memoria: capisce a che giro è contando i messaggi `Ai` nella conversazione, perché l'agente ne aggiunge uno per ogni risposta del modello. Contare tutti i messaggi non funzionerebbe, perché per giro il numero varia (un `Ai` più un `ToolResult` per ogni tool chiesto).
+- Quando la sceneggiatura finisce, il mock restituisce un errore e non lancia un'eccezione. Per leggere la risposta uso `lift`, che dà un `Option` invece di crollare se la posizione non esiste.

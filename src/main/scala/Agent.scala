@@ -30,3 +30,9 @@ case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
     tools.find(_.name == request.name) match
       case Some(tool) => tool.run(request.arguments).map(Message.ToolResult(_))
       case None       => Left(AgentError.UnknownTool(request.name))
+
+  /** Returns a new agent with one more tool. */
+  def withTool(tool: Tool): Agent = copy(tools = tools :+ tool)
+
+  /** Returns a new agent with a different step limit. */
+  def withMaxSteps(steps: Int): Agent = copy(maxSteps = steps)
