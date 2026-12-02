@@ -1,0 +1,1 @@
+case class ToolInfo(name: String, description: String)

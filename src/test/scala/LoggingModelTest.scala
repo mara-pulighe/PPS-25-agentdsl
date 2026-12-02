@@ -14,3 +14,23 @@ class LoggingModelTest extends AnyFlatSpec with Matchers:
     val model = LoggingModel(inner, line => lines += line)
     model(List(Message.User("Ciao")))
     lines.size should be(2)
+
+
+  it should "registrare tutti i messaggi aggiunti dall'ultima risposta del modello" in :
+    val lines = scala.collection.mutable.ListBuffer.empty[String]
+    val inner: Model = _ => Right(ModelReply.Text("Fatto"))
+    val model = LoggingModel(inner, line => lines += line)
+
+    val request = ToolRequest(None, "meteo", "{}")
+    val conversation = List(
+      Message.User("Che tempo fa?"),
+      Message.Ai(ModelReply.ToolCalls(List(request, request))),
+      Message.ToolResult("sole"),
+      Message.ToolResult("pioggia")
+    )
+    model(conversation)
+
+    val log = lines.mkString("\n")
+    log should include("sole")
+    log should include("pioggia")
+    log should not include "Che tempo fa?"

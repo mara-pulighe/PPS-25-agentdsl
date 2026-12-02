@@ -3,7 +3,15 @@ object LoggingModel:
 
   def apply(inner: Model, log: String => Unit): Model =
     conversation =>
-      log("asking the model, messages so far: " + conversation.size)
+      newMessages(conversation).foreach(message => log("-> " + message))
       val reply = inner(conversation)
-      log("model replied: " + reply)
+      log("<- " + reply)
       reply
+
+  // what was added after the model's last reply (the whole conversation, on the first call)
+  private def newMessages(conversation: List[Message]): List[Message] =
+    val lastAi = conversation.lastIndexWhere {
+      case Message.Ai(_) => true
+      case _             => false
+    }
+    conversation.drop(lastAi + 1)

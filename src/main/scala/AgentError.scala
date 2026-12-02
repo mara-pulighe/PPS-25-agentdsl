@@ -3,3 +3,4 @@ enum AgentError:
   case MaxStepsExceeded
   case UnknownTool(name: String)
   case ToolFailed(tool: String, cause: String)
+  case InvalidArguments(tool: String, details: String)

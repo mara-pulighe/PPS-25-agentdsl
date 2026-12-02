@@ -15,7 +15,7 @@ case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
   private def loop(model: Model, conversation: List[Message], stepsLeft: Int): Either[AgentError, String] =
     if stepsLeft <= 0 then Left(AgentError.MaxStepsExceeded)
     else
-      model(conversation) match
+      model(toolInfos, conversation) match
         case Left(error) => Left(error)
         case Right(ModelReply.Text(text)) => Right(text)
         case Right(reply: ModelReply.ToolCalls) =>
@@ -36,3 +36,6 @@ case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
 
   /** Returns a new agent with a different step limit. */
   def withMaxSteps(steps: Int): Agent = copy(maxSteps = steps)
+
+  private def toolInfos: List[ToolInfo] =
+    tools.map(tool => ToolInfo(tool.name, tool.description))

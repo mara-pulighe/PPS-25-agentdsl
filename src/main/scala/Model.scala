@@ -1,1 +1,1 @@
-type Model = List[Message] => Either[AgentError, ModelReply]
+type Model = (List[ToolInfo], List[Message]) => Either[AgentError, ModelReply]
