@@ -5,7 +5,7 @@ class AgentTest extends AnyFlatSpec with Matchers:
 
   "Un agente" should "restituire il testo quando il modello risponde con testo" in :
 
-    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+    def model(tools: List[ToolInfo], conversation: List[Message]): Either[AgentError, ModelReply] =
       Right(ModelReply.Text("Ciao!"))
 
     val agent = Agent()
@@ -14,7 +14,7 @@ class AgentTest extends AnyFlatSpec with Matchers:
 
   it should "restituire l'errore quando il modello fallisce" in :
 
-    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+    def model(tools: List[ToolInfo], conversation: List[Message]): Either[AgentError, ModelReply] =
       Left(AgentError.ModelUnavailable("rete caduta"))
 
     val agent = Agent()
@@ -23,7 +23,7 @@ class AgentTest extends AnyFlatSpec with Matchers:
   it should "eseguire il tool richiesto dal modello e usare il risultato" in :
     val weather = Tool("meteo", "Restituisce il meteo attuale di una città", _ => Right("pioggia, 14 gradi"))
 
-    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+    def model(tools: List[ToolInfo], conversation: List[Message]): Either[AgentError, ModelReply] =
       conversation.last match
         case Message.User(_) =>
           Right(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", """{"città": "Cesena"}"""))))
@@ -38,7 +38,7 @@ class AgentTest extends AnyFlatSpec with Matchers:
   it should "fermarsi con un errore se il modello chiede tool all'infinito" in :
     val weather = Tool("meteo", "Restituisce il meteo attuale di una città", _ => Right("pioggia, 14 gradi"))
 
-    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+    def model(tools: List[ToolInfo], conversation: List[Message]): Either[AgentError, ModelReply] =
       Right(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", """{"città": "Cesena"}"""))))
 
     val agent = Agent(List(weather), maxSteps = 3)
@@ -47,7 +47,7 @@ class AgentTest extends AnyFlatSpec with Matchers:
 
   it should "restituire UnknownTool se il modello chiede un tool che non esiste" in :
 
-    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+    def model(tools: List[ToolInfo], conversation: List[Message]): Either[AgentError, ModelReply] =
       Right(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", """{"città": "Cesena"}"""))))
 
     val agent = Agent()
@@ -58,7 +58,7 @@ class AgentTest extends AnyFlatSpec with Matchers:
     val weather = Tool("meteo", "Restituisce il meteo attuale di una città",
       _ => Left(AgentError.ToolFailed("meteo", "servizio non disponibile")))
 
-    def model(conversation: List[Message]): Either[AgentError, ModelReply] =
+    def model(tools: List[ToolInfo], conversation: List[Message]): Either[AgentError, ModelReply] =
       Right(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", """{"città": "Cesena"}"""))))
 
     val agent = Agent(List(weather))

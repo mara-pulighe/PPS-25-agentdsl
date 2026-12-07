@@ -2,7 +2,7 @@
 object MockModel:
 
   def scripted(replies: List[ModelReply]): Model =
-    conversation =>
+    (_, conversation) =>
       val turn = conversation.count {
         case Message.Ai(_) => true
         case _             => false

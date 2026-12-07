@@ -2,12 +2,12 @@
 object LoggingModel:
 
   def apply(inner: Model, log: String => Unit): Model =
-    conversation =>
+    (tools, conversation) =>
       newMessages(conversation).foreach(message => log("-> " + message))
-      val reply = inner(conversation)
+      val reply = inner(tools, conversation)
       log("<- " + reply)
       reply
-
+      
   // what was added after the model's last reply (the whole conversation, on the first call)
   private def newMessages(conversation: List[Message]): List[Message] =
     val lastAi = conversation.lastIndexWhere {

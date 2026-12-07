@@ -1,0 +1,3 @@
+# Report sprint 2 (30/11-05/12/2026)
+Risultato: un agente robusto, con errori espliciti (limite di giri, tool inesistente, argomenti non validi, tool fallito), un modello finto riutilizzabile, un interprete di logging e un DSL a catena per definirlo. Aggiunti durante lo sprint i tool tipati (`Tool.typed`) e `ToolInfo`, che dice al modello quali tool esistono. N test automatici, CI verde.
+Ore: 14 (previste circa 15)

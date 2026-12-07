@@ -3,6 +3,7 @@
  * It doesn't know who the model is. It just gets a [[Model]] function,
  * so the same agent works with a fake model, a real one or a logging one.
  */
+import scala.annotation.tailrec
 case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
 
   /** Asks the model, runs the tools it requests, and repeats until it answers with text.
@@ -11,7 +12,7 @@ case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
    */
   def run(model: Model, question: String): Either[AgentError, String] =
     loop(model, List(Message.User(question)), maxSteps)
-
+  @tailrec
   private def loop(model: Model, conversation: List[Message], stepsLeft: Int): Either[AgentError, String] =
     if stepsLeft <= 0 then Left(AgentError.MaxStepsExceeded)
     else

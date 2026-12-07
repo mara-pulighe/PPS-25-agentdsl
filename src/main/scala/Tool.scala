@@ -10,19 +10,18 @@ object Tool:
 
   /** Builds a tool whose action receives typed arguments instead of raw text.
    *
-   * The arguments are converted first. If the conversion fails, the action
-   * is not called and the result is an `InvalidArguments` error.
+   * The arguments are converted first, using the `ArgsDecoder` for `A` that the
+   * compiler finds. If the conversion fails, the action is not called and the
+   * result is an `InvalidArguments` error.
    *
-   * @param decode turns the arguments text into an `A`, or an error message
    * @param action the real work, called only with a valid `A`
    */
   def typed[A](
                 name: String,
-                description: String,
-                decode: String => Either[String, A]
-              )(action: A => Either[AgentError, String]): Tool =
+                description: String
+              )(action: A => Either[AgentError, String])(using decoder: ArgsDecoder[A]): Tool =
     Tool(name, description, args =>
-      decode(args) match
+      decoder.decode(args) match
         case Left(details) => Left(AgentError.InvalidArguments(name, details))
-        case Right(value)  => action(value)
+        case Right(value) => action(value)
     )
