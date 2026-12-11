@@ -1,6 +1,8 @@
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
+
+
 class GeminiModelTest extends AnyFlatSpec with Matchers:
 
   "Un modello Gemini" should "restituire MissingApiKey se manca la chiave" in:

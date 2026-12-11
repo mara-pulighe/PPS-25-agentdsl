@@ -18,8 +18,8 @@ class MessageTest extends AnyFlatSpec with Matchers:
 
     //ma.text should be("Ciao, come posso aiutarti?")
 
-  "Un risultato di tool" should "contenere il risultato dell'esecuzione" in:
-    val m: Message.ToolResult = Message.ToolResult("meteo", "sole")
+  "Un risultato di tool" should "contenere il risultato dell'esecuzione" in :
+    val m: Message.ToolResult = Message.ToolResult("meteo", "18 gradi e cielo nuvoloso")
 
     m.text should be("18 gradi e cielo nuvoloso")
 
