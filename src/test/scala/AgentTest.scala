@@ -27,7 +27,7 @@ class AgentTest extends AnyFlatSpec with Matchers:
       conversation.last match
         case Message.User(_) =>
           Right(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", """{"città": "Cesena"}"""))))
-        case Message.ToolResult(result) =>
+        case Message.ToolResult(_, result, _) =>
           Right(ModelReply.Text(s"Il meteo è: $result"))
         case _ =>
           Left(AgentError.ModelUnavailable("conversazione inattesa"))

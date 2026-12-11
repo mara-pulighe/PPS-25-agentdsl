@@ -10,3 +10,5 @@ enum AgentError:
   case ToolFailed(tool: String, cause: String)
   /** The arguments the model sent could not be read for this tool. */
   case InvalidArguments(tool: String, details: String)
+  /** The API key is not set. */
+  case MissingApiKey

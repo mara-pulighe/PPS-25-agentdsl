@@ -29,7 +29,7 @@ case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
 
   private def executeTool(request: ToolRequest): Either[AgentError, Message] =
     tools.find(_.name == request.name) match
-      case Some(tool) => tool.run(request.arguments).map(Message.ToolResult(_))
+      case Some(tool) => tool.run(request.arguments).map(text => Message.ToolResult(request.name, text, request.id))
       case None       => Left(AgentError.UnknownTool(request.name))
 
   /** Returns a new agent with one more tool. */

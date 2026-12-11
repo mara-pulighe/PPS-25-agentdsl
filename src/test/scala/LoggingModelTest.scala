@@ -25,8 +25,7 @@ class LoggingModelTest extends AnyFlatSpec with Matchers:
     val conversation = List(
       Message.User("Che tempo fa?"),
       Message.Ai(ModelReply.ToolCalls(List(request, request))),
-      Message.ToolResult("sole"),
-      Message.ToolResult("pioggia")
+      Message.ToolResult("meteo", "sole")
     )
     model(Nil, conversation)
 
