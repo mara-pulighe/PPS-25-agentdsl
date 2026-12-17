@@ -71,3 +71,14 @@ class AgentTest extends AnyFlatSpec with Matchers:
       Right(ModelReply.Text("ok"))
     Agent().withTool(Tool("weather", "dà il meteo di una città", _ => Right("sereno"))).run(model, "ciao")
     seen shouldBe List(ToolInfo("weather", "dà il meteo di una città"))
+
+  it should "restituire DuplicateTool se due tool hanno lo stesso nome" in :
+
+    def model(tools: List[ToolInfo], conversation: List[Message]): Either[AgentError, ModelReply] =
+      Right(ModelReply.Text("ok"))
+
+    val one = Tool("meteo", "primo", _ => Right("a"))
+    val two = Tool("meteo", "secondo", _ => Right("b"))
+    val agent = Agent().withTool(one).withTool(two)
+
+    agent.run(model, "Ciao") should be(Left(AgentError.DuplicateTool("meteo")))

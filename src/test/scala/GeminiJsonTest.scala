@@ -57,3 +57,28 @@ class GeminiJsonTest extends AnyFlatSpec with Matchers:
     turn("role").str should be("user")
     turn("parts")(0)("functionResponse")("response")("result").str should be("sereno, 18 gradi")
     turn("parts")(0)("functionResponse")("name").str should be("weather")
+
+  it should "includere le risposte di testo già date dal modello" in :
+    val conversation = List(Message.User("Ciao"), Message.Ai(ModelReply.Text("Salve")))
+
+    val body = ujson.read(GeminiJson.requestBody(Nil, conversation))
+    val turn = body("contents")(1)
+
+    turn("role").str should be("model")
+    turn("parts")(0)("text").str should be("Salve")
+
+  it should "mettere le istruzioni di sistema nel campo systemInstruction" in :
+    val conversation = List(Message.System("rispondi in italiano"), Message.User("Ciao"))
+
+    val body = ujson.read(GeminiJson.requestBody(Nil, conversation))
+
+    body("systemInstruction")("parts")(0)("text").str should be("rispondi in italiano")
+    body("contents").arr.length should be(1)
+
+  it should "mandare al modello le istruzioni come primo messaggio" in :
+
+    def model(tools: List[ToolInfo], conversation: List[Message]): Either[AgentError, ModelReply] =
+      Right(ModelReply.Text(conversation.head.toString))
+
+    val agent = Agent().withInstructions("rispondi in italiano")
+    agent.run(model, "Ciao") should be(Right("System(rispondi in italiano)"))

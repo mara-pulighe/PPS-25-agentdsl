@@ -20,6 +20,11 @@ given ArgsDecoder[Clock] with
     Right("15:30 in Vienna")
   }
 
-  val agent = Agent().withTool(weather).withTool(clock).withTool(clockVienna)
+  val today = Tool.withoutArguments("today", "gives today's date")(Right("2026-12-16"))
+
+  //val agent = Agent().withTool(weather).withTool(clock).withTool(clockVienna).withInstructions("always answer in Italian").withTool(today)
   val model = LoggingModel(GeminiModel.fromEnv(), println)
-  println(agent.run(model, "Che ore sono a Vienna?"))
+  //println(agent.run(model, "what time is it in Vienna?"))
+  //println(agent.run(model, "what is today's date?"))
+  val agent = Agent()
+  println(agent.run(model, "what is the capital of France?"))

@@ -25,3 +25,6 @@ object Tool:
         case Left(details) => Left(AgentError.InvalidArguments(name, details))
         case Right(value) => action(value)
     )
+
+  def withoutArguments(name: String, description: String)(action: => Either[AgentError, String]): Tool =
+    Tool(name, description, _ => action)

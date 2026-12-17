@@ -12,3 +12,4 @@ enum AgentError:
   case InvalidArguments(tool: String, details: String)
   /** The API key is not set. */
   case MissingApiKey
+  case DuplicateTool(name: String)

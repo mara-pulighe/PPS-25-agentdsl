@@ -20,8 +20,14 @@ object GeminiJson:
     )
 
   def requestBody(tools: List[ToolInfo], conversation: List[Message]): String =
-    val contents = ujson.Arr.from(conversation.map(toContent))
-    val body = ujson.Obj("contents" -> contents)
+    val instructions = conversation.collect { case Message.System(text) => text }
+    val dialogue = conversation.filterNot(_.isInstanceOf[Message.System])
+
+    val body = ujson.Obj("contents" -> ujson.Arr.from(dialogue.map(toContent)))
+    if instructions.nonEmpty then
+      body("systemInstruction") = ujson.Obj(
+        "parts" -> ujson.Arr.from(instructions.map(text => ujson.Obj("text" -> text)))
+      )
     if tools.nonEmpty then
       body("tools") = ujson.Arr(ujson.Obj("functionDeclarations" -> ujson.Arr.from(tools.map(toDeclaration))))
     ujson.write(body)
@@ -40,6 +46,9 @@ object GeminiJson:
         val response = ujson.Obj("name" -> name, "response" -> ujson.Obj("result" -> text))
         id.foreach(i => response("id") = i)
         ujson.Obj("role" -> "user", "parts" -> ujson.Arr(ujson.Obj("functionResponse" -> response)))
+
+      case Message.Ai(ModelReply.Text(text)) =>
+         ujson.Obj("role" -> "model", "parts" -> ujson.Arr(ujson.Obj("text" -> text)))
 
   private def toPart(request: ToolRequest): ujson.Value =
     val call = ujson.Obj("name" -> request.name, "args" -> ujson.read(request.arguments))

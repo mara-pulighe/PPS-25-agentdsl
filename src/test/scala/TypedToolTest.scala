@@ -21,3 +21,9 @@ class TypedToolTest extends AnyFlatSpec with Matchers:
     val weather = Tool.typed[Weather]("meteo", "Restituisce il meteo di una città")(w => Right("Sole a " + w.city))
     val model = MockModel.scripted(List(ModelReply.ToolCalls(List(ToolRequest(None, "meteo", "")))))
     Agent().withTool(weather).run(model, "Che tempo fa?") should be(Left(AgentError.InvalidArguments("meteo", "city is missing")))
+
+
+  it should "eseguire un tool senza argomenti ignorando quelli ricevuti" in :
+    val clock = Tool.withoutArguments("clock", "gives the current time")(Right("14:30"))
+
+    clock.run("{}") should be(Right("14:30"))

@@ -4,14 +4,18 @@
  * so the same agent works with a fake model, a real one or a logging one.
  */
 import scala.annotation.tailrec
-case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
+case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10, instructions: Option[String] = None):
 
   /** Asks the model, runs the tools it requests, and repeats until it answers with text.
    *
    * @return the final answer, or the first error found along the way
    */
   def run(model: Model, question: String): Either[AgentError, String] =
-    loop(model, List(Message.User(question)), maxSteps)
+    duplicateToolName match
+      case Some(name) => Left(AgentError.DuplicateTool(name))
+      case None =>
+        val start = instructions.map(Message.System(_)).toList :+ Message.User(question)
+        loop(model, start, maxSteps)
   @tailrec
   private def loop(model: Model, conversation: List[Message], stepsLeft: Int): Either[AgentError, String] =
     if stepsLeft <= 0 then Left(AgentError.MaxStepsExceeded)
@@ -40,3 +44,11 @@ case class Agent(tools: List[Tool] = Nil, maxSteps: Int = 10):
 
   private def toolInfos: List[ToolInfo] =
     tools.map(tool => ToolInfo(tool.name, tool.description))
+
+  /** Returns a new agent that gives the model a standing instruction, e.g. the language to use. */
+  def withInstructions(text: String): Agent = copy(instructions = Some(text))
+
+
+  private def duplicateToolName: Option[String] =
+    val names = tools.map(_.name)
+    names.find(name => names.count(_ == name) > 1)
